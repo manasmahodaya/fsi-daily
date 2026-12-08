@@ -103,7 +103,7 @@ Paste the printed key into the app under **Settings → License key**. The same 
 
 The app's Brief tab has two copy buttons:
 
-- **Copy Substack teaser** (everyone): 3 stories with a short summary and source link, ending with a link to the app. Paste it into the free Substack, LinkedIn or WhatsApp, so free readers are pointed to Pro.
+- **Copy Substack teaser** (owner key only; hidden for everyone else): 3 stories with a short summary and source link, ending with a link to the free brief in the app. Paste it into Substack, LinkedIn or WhatsApp.
 - **Copy full brief** (Pro): all 5 stories with why it matters, who should care, India impact and links.
 
 ### Tests
