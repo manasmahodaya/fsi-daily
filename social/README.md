@@ -1,0 +1,26 @@
+# Daily Instagram carousel
+
+`daily-carousel.js` turns the free FSI Daily brief into a 4–7 slide Instagram carousel:
+a cover slide, one slide per story, and a closing slide that sends readers to the app.
+The caption lists each story's headline and source.
+
+```bash
+node social/daily-carousel.js --out /tmp/fsi-post          # render only (slides + caption.txt)
+node social/daily-carousel.js --out /tmp/fsi-post --post   # render and publish through Composio
+```
+
+- **Slide content:** slides only repeat each headline and source as the original publisher
+  wrote them. The app holds the links, analysis and India impact.
+- **Retries:** the brief is fetched from `/.netlify/functions/brief`, up to 6 times, 30 seconds apart.
+- **Duplicates:** it posts at most once per IST day. It skips if a recent post's caption already
+  starts with `FSI Daily · <date>`.
+- **Exit codes:**
+  - 0: posted, already posted, or rendered
+  - 2: nothing to post (brief down, or fewer than 2 stories)
+  - 1: Instagram/Composio error
+- **Needs:**
+  - Playwright with Chromium
+  - the Composio CLI, signed in (or `COMPOSIO_USER_API_KEY`), with Instagram connected
+  - network access to `fsidaily.netlify.app` and the `*.composio.dev` hosts
+
+A scheduled task runs it every day at 12 PM IST.
