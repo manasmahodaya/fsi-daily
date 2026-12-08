@@ -222,4 +222,4 @@ async function publish(opts, slides, caption, extra) {
 }
 
 if (require.main === module) main();
-module.exports = { buildSlides, buildCaption, istDateLabel, istDateKey, scheduledDraft };
+module.exports = { buildSlides, buildCaption, istDateLabel, istDateKey, scheduledDraft, loadBrief };

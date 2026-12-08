@@ -39,3 +39,16 @@ node social/daily-carousel.js --out /tmp/x --date 2026-12-09
 ```
 
 Drafts must be ready to post as written: no placeholders, and only claims the app actually delivers.
+
+## Daily Substack issue (emailed to the owner)
+
+Substack has no publishing API, so `newsletter.js` builds the day's issue and a scheduled run
+emails it to the owner's Gmail at about 11 AM IST. The issue has a title, a subtitle, and the 3 free
+stories, each with its summary and source link, ending with the app link. The owner pastes it
+into Substack and publishes.
+
+```bash
+node social/newsletter.js --out /tmp/fsi-newsletter   # writes issue.json: subject, title, subtitle, html, text
+```
+
+It exits with code 2 and sends nothing if the brief is unavailable or has fewer than 2 stories.
