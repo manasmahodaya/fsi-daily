@@ -1,8 +1,8 @@
 // FSI Daily app service worker: caches the app shell so it opens offline,
 // and keeps the last brief/feed responses as an offline fallback.
-const SHELL = "fsi-shell-v1";
+const SHELL = "fsi-shell-v2";
 const DATA = "fsi-data-v1";
-const SHELL_FILES = ["/app/", "/app/index.html", "/app/app.js", "/app/manifest.webmanifest", "/app/icon.svg"];
+const SHELL_FILES = ["/app/", "/app/index.html", "/app/app.js", "/app/manifest.webmanifest", "/app/icon.svg", "/app/icon-192.png", "/app/icon-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
