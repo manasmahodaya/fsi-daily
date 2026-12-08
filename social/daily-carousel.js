@@ -17,6 +17,9 @@ const { spawnSync } = require("child_process");
 
 const BRIEF_URL = process.env.FSI_BRIEF_URL || "https://fsidaily.netlify.app/.netlify/functions/brief";
 const APP_URL = "fsidaily.netlify.app/app";
+// Several Instagram accounts can be linked in Composio; always use FSI Daily's.
+const IG_ACCOUNT = process.env.FSI_IG_ACCOUNT || "instagram_pon-batara";
+const IG_USERNAME = process.env.FSI_IG_USERNAME || "manasmahoday";
 const HASHTAGS = "#fintech #banking #BFSI #RBI #payments #India #financialservices #FSIDaily";
 
 function args(argv) {
@@ -153,7 +156,7 @@ async function render(slides, outDir) {
 
 function composio(slug, data) {
   const env = { ...process.env, PATH: `${process.env.HOME}/.local/bin:${process.env.HOME}/.composio:${process.env.PATH}` };
-  const r = spawnSync("composio", ["execute", slug, "-d", JSON.stringify(data)], { encoding: "utf8", env, maxBuffer: 20 * 1024 * 1024 });
+  const r = spawnSync("composio", ["execute", slug, "--account", IG_ACCOUNT, "-d", JSON.stringify(data)], { encoding: "utf8", env, maxBuffer: 20 * 1024 * 1024 });
   const text = `${r.stdout || ""}`;
   const start = text.indexOf("{");
   let parsed = null;
@@ -169,6 +172,9 @@ async function post(files, caption) {
   // Never post the same thing twice: skip if a recent post has the same first caption line.
   const marker = caption.split("\n")[0];
   const me = composio("INSTAGRAM_GET_USER_INFO", { fields: "id,username" });
+  if ((me.username || "").toLowerCase() !== IG_USERNAME) {
+    throw new Error(`connected account is @${me.username}, expected @${IG_USERNAME}; nothing posted`);
+  }
   const recent = composio("INSTAGRAM_GET_IG_USER_MEDIA", { ig_user_id: me.id, limit: 10, fields: "id,caption,permalink,timestamp" });
   const dupe = (recent.data || []).find(m => (m.caption || "").startsWith(marker));
   if (dupe) return { status: "already_posted", permalink: dupe.permalink };
