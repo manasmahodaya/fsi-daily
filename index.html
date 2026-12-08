@@ -59,6 +59,25 @@ color:#ddd;
 text-decoration:none
 }
 
+.nav nav a.nav-app{
+color:#b8ef58;
+font-weight:700
+}
+
+.brief-locked a,
+.brief-upsell a{
+font-weight:700
+}
+
+.brief-upsell{
+background:#111;
+color:#fff
+}
+
+.brief-upsell a{
+color:#b8ef58
+}
+
 .hero{
 display:grid;
 grid-template-columns:1.5fr .65fr;
@@ -470,6 +489,7 @@ gap:8px
 <a href="#insurance">Insurance</a>
 <a href="#regulation">Regulation</a>
 <a href="#ai">AI + Finance</a>
+<a href="/app/" class="nav-app">Open app →</a>
 </nav>
 
 </div>
@@ -494,6 +514,10 @@ regulation and AI + finance.
 
 <a class="button" href="#latest">
 Explore latest
+</a>
+
+<a href="/app/">
+Open the app →
 </a>
 
 <a href="/feed.xml">
@@ -906,6 +930,19 @@ ${esc(item.whatHappened)}
 
 </div>
 
+${item.locked?`
+<div class="brief-block brief-locked">
+
+<span class="brief-label">
+Why It Matters · Who Should Care · India Impact
+</span>
+
+<p>
+<a href="/app/#pricing">Unlock the full analysis with FSI Daily Pro →</a>
+</p>
+
+</div>
+`:`
 <div class="brief-block">
 
 <span class="brief-label">
@@ -929,6 +966,7 @@ ${esc(item.audience)}
 </p>
 
 </div>
+`}
 
 ${item.indiaImpact?`
 <div class="brief-block">
@@ -1088,7 +1126,16 @@ document.getElementById(
 ).innerHTML=
 stories
 .map(briefCard)
-.join("");
+.join("")
++
+(data.lockedStories?`
+<article class="card brief-card brief-upsell">
+<span class="brief-label">FSI DAILY PRO</span>
+<h3>+${data.lockedStories} more stories in today's brief</h3>
+<p>Get all five stories with why each one matters, who should act, and the India impact, plus a brief tuned to your sector and a searchable archive.</p>
+<a href="/app/#pricing">See plans →</a>
+</article>
+`:"");
 
 
 briefStatus.textContent=

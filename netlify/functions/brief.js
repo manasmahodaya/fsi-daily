@@ -1,4 +1,6 @@
 const feed = require("./feed");
+const license = require("../../lib/license");
+const { FREE_BRIEF_LIMIT, PRO_BRIEF_LIMIT } = require("../../lib/plans");
 
 const BRIEF_TITLE = "5 things financial-services leaders should know today";
 const BRIEF_LIMIT = 5;
@@ -52,7 +54,26 @@ function pickStory(items, selectedLinks, used, preference = {}) {
   return chosen;
 }
 
-function selectBriefStories(items) {
+const VALID_REGIONS = new Set(["India", "Global"]);
+const VALID_CATEGORIES = new Set(["Banking", "Payments", "Fintech", "Insurance", "Regulation", "AI + Finance"]);
+
+// Pro readers can tilt the brief toward a region and categories they care about.
+function readPreferences(query = {}) {
+  const region = VALID_REGIONS.has(query.region) ? query.region : null;
+  const categories = String(query.categories || "")
+    .split(",")
+    .map(c => c.trim())
+    .filter(c => VALID_CATEGORIES.has(c));
+  if (!region && !categories.length) return null;
+  const pref = {};
+  if (region) pref.region = region;
+  if (categories.length) pref.categories = categories;
+  return pref;
+}
+
+function selectBriefStories(items, options = {}) {
+  const limit = options.limit || BRIEF_LIMIT;
+  const userPref = options.preferences || null;
   const selectedLinks = new Set();
   const used = {
     sources: new Set(),
@@ -61,7 +82,7 @@ function selectBriefStories(items) {
   };
   const selected = [];
 
-  const sequence = [
+  const baseSequence = [
     {},
     { region: "India" },
     { region: "Global" },
@@ -69,13 +90,15 @@ function selectBriefStories(items) {
     { categories: ["Regulation", "Banking", "Insurance"] }
   ];
 
+  const sequence = userPref ? [userPref, userPref, userPref, ...baseSequence] : baseSequence;
+
   for (const preference of sequence) {
-    if (selected.length >= BRIEF_LIMIT) break;
+    if (selected.length >= limit) break;
     const story = pickStory(items, selectedLinks, used, preference);
     if (story) selected.push(story);
   }
 
-  while (selected.length < BRIEF_LIMIT) {
+  while (selected.length < limit) {
     const story = pickStory(items, selectedLinks, used);
     if (!story) break;
     selected.push(story);
@@ -162,9 +185,43 @@ function indiaImpactFor(item) {
 
   return "No immediate India-specific impact identified; the development remains relevant as a broader global financial-services trend.";
 }
-exports.handler = async () => {
+function buildBrief(items, { pro = false, preferences = null } = {}) {
+  const limit = pro ? PRO_BRIEF_LIMIT : FREE_BRIEF_LIMIT;
+  const selected = selectBriefStories(items, { limit, preferences: pro ? preferences : null });
+
+  const stories = selected.map(item => {
+    const base = {
+      title: item.title,
+      source: item.source,
+      category: item.category,
+      region: item.region,
+      date: item.date || null,
+      impactScore: item.impactScore,
+      whatHappened: whatHappenedFor(item),
+      link: item.link
+    };
+    if (!pro) return { ...base, locked: true };
+    return {
+      ...base,
+      whyItMatters: whyItMattersForBrief(item),
+      audience: audienceFor(item),
+      indiaImpact: indiaImpactFor(item)
+    };
+  });
+
+  return {
+    generatedAt: new Date().toISOString(),
+    title: BRIEF_TITLE,
+    tier: pro ? "pro" : "free",
+    personalised: Boolean(pro && preferences),
+    lockedStories: pro ? 0 : Math.max(0, PRO_BRIEF_LIMIT - stories.length),
+    stories
+  };
+}
+
+exports.handler = async (event = {}) => {
   try {
-    const response = await feed.handler();
+    const response = await feed.handler(event);
     if (response.statusCode !== 200) {
       return {
         statusCode: response.statusCode || 502,
@@ -178,33 +235,19 @@ exports.handler = async () => {
 
     const payload = JSON.parse(response.body || "{}");
     const items = Array.isArray(payload.items) ? payload.items : [];
-    const selected = selectBriefStories(items);
-
-    const stories = selected.map(item => ({
-      title: item.title,
-      source: item.source,
-      category: item.category,
-      region: item.region,
-      date: item.date || null,
-      impactScore: item.impactScore,
-      whatHappened: whatHappenedFor(item),
-      whyItMatters: whyItMattersForBrief(item),
-      audience: audienceFor(item),
-      indiaImpact: indiaImpactFor(item),
-      link: item.link
-    }));
+    const access = license.fromEvent(event);
+    const preferences = readPreferences(event.queryStringParameters || {});
+    const brief = buildBrief(items, { pro: access.pro, preferences });
 
     return {
       statusCode: 200,
       headers: {
         "content-type": "application/json; charset=utf-8",
-        "cache-control": "public,max-age=900"
+        // Free briefs are shared and can be cached; Pro briefs are per-reader.
+        "cache-control": access.pro ? "private, no-store" : "public,max-age=900",
+        vary: "authorization"
       },
-      body: JSON.stringify({
-        generatedAt: new Date().toISOString(),
-        title: BRIEF_TITLE,
-        stories
-      })
+      body: JSON.stringify(brief)
     };
   } catch {
     return {
@@ -220,6 +263,8 @@ exports.handler = async () => {
 
 module.exports = {
   handler: exports.handler,
+  buildBrief,
+  readPreferences,
   selectBriefStories,
   whatHappenedFor,
   whyItMattersForBrief,

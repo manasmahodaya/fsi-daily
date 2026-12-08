@@ -10,3 +10,6 @@
   to = "/.netlify/functions/rss"
   status = 200
   force = true
+
+[functions."snapshot"]
+  schedule = "30 1 * * *" # 07:00 IST every day

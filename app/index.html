@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FSI Daily App — Financial Services Intelligence</title>
+<meta name="description" content="Your daily financial-services brief: banking, payments, fintech, insurance, regulation and AI + finance.">
+<meta name="theme-color" content="#111111">
+<link rel="manifest" href="/app/manifest.webmanifest">
+<link rel="icon" href="/app/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/app/icon.svg">
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f5f4ef;--ink:#171717;--muted:#666;--line:#e3e1d8;--dark:#111;--accent:#b8ef58;--card:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:inherit}
+button,input,select{font:inherit}
+.wrap{width:min(1040px,94%);margin:auto}
+header{background:var(--dark);color:#fff;position:sticky;top:0;z-index:5}
+.bar{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px}
+.logo{color:#fff;text-decoration:none;font-weight:900;font-size:22px;letter-spacing:-.06em}
+.logo span{font-size:10px;letter-spacing:.18em;margin-left:6px;color:var(--accent)}
+.tier{font-size:11px;font-weight:800;letter-spacing:.12em;padding:5px 9px;border-radius:999px;border:1px solid #444;color:#ddd;background:none;cursor:pointer}
+.tier.pro{background:var(--accent);color:#111;border-color:var(--accent)}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding-bottom:8px}
+nav.tabs button{background:none;border:0;color:#bbb;padding:8px 12px;border-radius:8px;cursor:pointer;white-space:nowrap;font-size:14px}
+nav.tabs button.active{background:#262626;color:#fff}
+nav.tabs .lock{font-size:10px;color:var(--accent);margin-left:4px}
+main{padding:22px 0 60px}
+h1{font-size:26px;letter-spacing:-.03em;margin:0 0 4px}
+h2{font-size:20px;letter-spacing:-.02em;margin:0 0 10px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
+.chip.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.search{flex:1;min-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;background:var(--dark);color:#fff}
+.btn.accent{background:var(--accent);color:#111}
+.btn.ghost{background:none;border:1px solid var(--line);color:var(--ink)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.grid{display:grid;gap:14px}
+@media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:var(--muted);margin-bottom:6px}
+.card h3{font-size:16px;line-height:1.35;margin:0 0 8px}
+.card p{font-size:14px;line-height:1.55;margin:0 0 10px;color:#333}
+.label{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#777;text-transform:uppercase;margin-bottom:3px}
+.block{margin-bottom:10px}
+.actions{display:flex;gap:14px;align-items:center;font-size:13px;font-weight:700}
+.actions a{text-decoration:none}
+.actions button{background:none;border:0;padding:0;font-weight:700;cursor:pointer;font-size:13px}
+.locked{background:#faf9f4;border:1px dashed #cfccbf;border-radius:10px;padding:10px 12px;font-size:13px;color:#555;margin-bottom:10px}
+.locked a{font-weight:800}
+.paywall{background:var(--dark);color:#fff;border-radius:16px;padding:22px}
+.paywall p{color:#ccc}
+.paywall .btn{background:var(--accent);color:#111}
+.status{font-size:13px;color:var(--muted);margin:8px 0 14px}
+.empty{color:var(--muted);font-size:14px;padding:18px;text-align:center}
+.plan{display:flex;flex-direction:column}
+.plan .price{font-size:30px;font-weight:900;letter-spacing:-.03em}
+.plan .per{font-size:13px;color:var(--muted)}
+.plan ul{padding-left:18px;font-size:14px;line-height:1.7;flex:1}
+.plan.best{border:2px solid var(--dark)}
+.plan .badge{align-self:flex-start}
+.badge{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.12em;background:var(--accent);padding:3px 8px;border-radius:999px;margin-bottom:8px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:14px}
+.field input,.field textarea,.field select{border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fff}
+textarea{width:100%;min-height:80px;font-family:ui-monospace,monospace;font-size:12px}
+.compare{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border-radius:12px;overflow:hidden}
+.compare th,.compare td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+.compare td:nth-child(n+2),.compare th:nth-child(n+2){text-align:center}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:20}
+.notice{background:#fff8e1;border:1px solid #f0dc9a;border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+footer{font-size:12px;color:var(--muted);text-align:center;padding:24px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/">FSI<span>DAILY</span></a>
+    <button id="tier" class="tier" type="button">FREE</button>
+  </div>
+  <div class="wrap">
+    <nav class="tabs" id="tabs">
+      <button data-tab="brief">Brief</button>
+      <button data-tab="feed">Feed</button>
+      <button data-tab="archive">Archive<span class="lock" data-pro-lock>PRO</span></button>
+      <button data-tab="saved">Saved</button>
+      <button data-tab="settings">Settings</button>
+      <button data-tab="pricing">Plans</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- BRIEF -->
+  <section data-view="brief">
+    <h1 id="brief-title">Today's executive brief</h1>
+    <p class="sub" id="brief-sub">The stories financial-services leaders should know today.</p>
+    <div class="toolbar">
+      <button class="btn ghost" id="brief-refresh" type="button">Refresh</button>
+      <button class="btn ghost" id="brief-copy" type="button">Copy brief to share</button>
+      <span class="status" id="brief-status"></span>
+    </div>
+    <div class="grid" id="brief-grid"></div>
+  </section>
+
+  <!-- FEED -->
+  <section data-view="feed" hidden>
+    <h1>Live feed</h1>
+    <p class="sub">Ranked by impact, from RBI and trusted industry publishers. Every story links to the original.</p>
+    <div class="toolbar" id="feed-cats"></div>
+    <div class="toolbar">
+      <input class="search" id="feed-search" type="search" placeholder="Search today's stories">
+      <select class="chip" id="feed-region" aria-label="Region">
+        <option value="">All regions</option><option>India</option><option>Global</option>
+      </select>
+    </div>
+    <div class="status" id="feed-status"></div>
+    <div class="grid two" id="feed-grid"></div>
+  </section>
+
+  <!-- ARCHIVE -->
+  <section data-view="archive" hidden>
+    <h1>Archive</h1>
+    <p class="sub">Search every story FSI Daily has ranked, day by day.</p>
+    <div id="archive-paywall" hidden></div>
+    <div id="archive-tools">
+      <div class="toolbar">
+        <input class="search" id="archive-search" type="search" placeholder="Search, e.g. UPI, KYC, stablecoin">
+        <select class="chip" id="archive-cat" aria-label="Category"><option value="">All categories</option></select>
+        <select class="chip" id="archive-days" aria-label="Period">
+          <option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option><option value="365">1 year</option>
+        </select>
+        <button class="btn" id="archive-go" type="button">Search</button>
+      </div>
+      <div class="status" id="archive-status"></div>
+      <div class="grid two" id="archive-grid"></div>
+    </div>
+  </section>
+
+  <!-- SAVED -->
+  <section data-view="saved" hidden>
+    <h1>Saved stories</h1>
+    <p class="sub">Stories you saved on this device.</p>
+    <div class="grid two" id="saved-grid"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-view="settings" hidden>
+    <h1>Settings</h1>
+    <p class="sub">Tune your brief and manage your Pro access.</p>
+    <div class="grid two">
+      <div class="card">
+        <h2>Personalise my brief <span class="badge" data-pro-lock>PRO</span></h2>
+        <p>Pro briefs lead with the region and sectors you pick.</p>
+        <div class="field"><label for="pref-region">Region focus</label>
+          <select id="pref-region"><option value="">Balanced</option><option>India</option><option>Global</option></select></div>
+        <div class="field"><span>Sectors</span><div class="toolbar" id="pref-cats"></div></div>
+        <button class="btn" id="pref-save" type="button">Save preferences</button>
+      </div>
+      <div class="card">
+        <h2>Your access</h2>
+        <p id="acct-status">You're on the free plan.</p>
+        <div class="field"><label for="key-input">License key</label>
+          <textarea id="key-input" placeholder="Paste your FSI Daily license key to restore Pro on this device"></textarea></div>
+        <div class="toolbar">
+          <button class="btn" id="key-apply" type="button">Activate key</button>
+          <button class="btn ghost" id="key-copy" type="button">Copy my key</button>
+          <button class="btn ghost" id="key-remove" type="button">Remove key</button>
+        </div>
+        <p class="sub">Keep your key safe: it's how you restore Pro on a new phone or laptop.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section data-view="pricing" hidden>
+    <h1>FSI Daily Pro</h1>
+    <p class="sub">The full executive brief, tuned to your sector, with a searchable archive. Pay monthly, yearly, or once for life.</p>
+    <div class="notice" id="checkout-off" hidden>Payments are being set up. Plans will open shortly.</div>
+    <div class="field" style="max-width:420px"><label for="buy-email">Email for your receipt and license key</label>
+      <input id="buy-email" type="email" autocomplete="email" placeholder="you@company.com"></div>
+    <div class="grid three" id="plan-grid"></div>
+    <h2 style="margin-top:28px">Free vs Pro</h2>
+    <table class="compare">
+      <tr><th></th><th>Free</th><th>Pro</th></tr>
+      <tr><td>Live ranked feed + RSS</td><td>✓</td><td>✓</td></tr>
+      <tr><td>Executive brief stories</td><td>3</td><td>5</td></tr>
+      <tr><td>Why it matters · Who should care · India impact</td><td>—</td><td>✓</td></tr>
+      <tr><td>Brief tuned to your region and sectors</td><td>—</td><td>✓</td></tr>
+      <tr><td>Searchable archive</td><td>—</td><td>Up to 1 year</td></tr>
+      <tr><td>Copy brief to share with your team</td><td>—</td><td>✓</td></tr>
+      <tr><td>Save stories</td><td>✓</td><td>✓</td></tr>
+    </table>
+    <p class="sub" style="margin-top:14px">Secure payments by Razorpay: UPI, cards, net banking. Subscriptions renew automatically; cancel anytime from your Razorpay subscription link. FSI Daily summarises and links to original publishers; it does not republish full articles.</p>
+  </section>
+
+</main>
+
+<footer>FSI Daily · Financial Services Intelligence · <a href="/">Public site</a> · <a href="/feed.xml">RSS</a></footer>
+<div class="toast" id="toast"></div>
+
+<script src="/app/app.js"></script>
+</body>
+</html>

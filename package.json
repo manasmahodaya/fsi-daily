@@ -4,6 +4,13 @@
   "private": true,
   "description": "Financial Services Intelligence RSS-first publication",
   "dependencies": {
+    "@netlify/blobs": "^11.1.12",
     "rss-parser": "^3.13.0"
+  },
+  "scripts": {
+    "test": "node --test test/app.test.js"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }
