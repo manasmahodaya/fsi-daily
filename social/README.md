@@ -24,3 +24,18 @@ node social/daily-carousel.js --out /tmp/fsi-post --post   # render and publish 
   - network access to `fsidaily.netlify.app` and the `*.composio.dev` hosts
 
 A scheduled task runs it every day at 12 PM IST.
+
+## Draft posts on chosen days
+
+`social/schedule.json` maps an IST date to a post in `social/posts/<id>.json`, which holds a
+`caption` and 2–10 `slides`. Each slide can have `kicker`, `title`, `body`, `list` and `accent`.
+On a scheduled date, the daily run posts that draft instead of the brief carousel.
+Every other date gets the brief.
+
+Preview a scheduled day:
+
+```bash
+node social/daily-carousel.js --out /tmp/x --date 2026-12-09
+```
+
+Drafts must be ready to post as written: no placeholders, and only claims the app actually delivers.

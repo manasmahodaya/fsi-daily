@@ -1,0 +1,9 @@
+{
+  "caption": "Your 2-minute banking & fintech brief, on your home screen 📱\n\nAndroid: open the link in Chrome → ⋮ → Install app\niPhone: open it in Safari → Share → Add to Home Screen\n\nOpens full-screen, no app store, no sign-up. If you're offline, it shows your last brief.\n\nBuilt for people who work in banking, payments and fintech. 🔗 Link in bio\n\n#fintech #banking #BFSI #India #buildinpublic",
+  "slides": [
+    { "accent": true, "kicker": "INSTALL IN 10 SECONDS", "title": "Your 2-minute banking & fintech brief, on your home screen 📱" },
+    { "kicker": "ANDROID", "title": "Chrome → ⋮ → Install app", "body": "Open fsidaily.netlify.app/app in Chrome first." },
+    { "kicker": "IPHONE", "title": "Safari → Share → Add to Home Screen", "body": "Open fsidaily.netlify.app/app in Safari first." },
+    { "accent": true, "kicker": "THAT'S IT", "title": "Free. No sign-up. No app store.", "body": "Offline? You still see your last brief.<br><br>🔗 Link in bio" }
+  ]
+}
