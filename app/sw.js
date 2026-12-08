@@ -1,6 +1,6 @@
 // FSI Daily app service worker: caches the app shell so it opens offline,
 // and keeps the last brief/feed responses as an offline fallback.
-const SHELL = "fsi-shell-v2";
+const SHELL = "fsi-shell-v3";
 const DATA = "fsi-data-v1";
 const SHELL_FILES = ["/app/", "/app/index.html", "/app/app.js", "/app/manifest.webmanifest", "/app/icon.svg", "/app/icon-192.png", "/app/icon-512.png"];
 

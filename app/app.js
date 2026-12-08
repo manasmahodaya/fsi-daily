@@ -79,6 +79,8 @@
     tier.textContent = state.access.pro ? "PRO" : "FREE";
     tier.classList.toggle("pro", state.access.pro);
     document.querySelectorAll("[data-pro-lock]").forEach(el => (el.hidden = state.access.pro));
+    // The Substack teaser is the owner's publishing tool, shown only with the owner key.
+    $("brief-teaser").hidden = !(state.access.pro && state.access.plan === "owner");
     const s = $("acct-status");
     if (state.access.pro) {
       const until = state.access.expires
@@ -176,8 +178,8 @@
     return lines.join("\n");
   }
 
-  // Free teaser for Substack, LinkedIn or WhatsApp: 3 stories with "What happened"
-  // and a call to action for the full brief in the app.
+  // Owner-only teaser for Substack, LinkedIn or WhatsApp: 3 stories with "What happened"
+  // and a call to action for the free brief in the app.
   function teaserAsText() {
     const b = state.brief;
     if (!b) return "";
@@ -191,7 +193,7 @@
       lines.push(`Source: ${s.source} — ${s.link}`, "");
     });
     lines.push(
-      "Want the full brief? FSI Daily Pro gives you all 5 stories with why each one matters, who should act and the India impact, tuned to your sector.",
+      "Get the free brief every morning: the top stories, flagged India or global, always linked to the source. It installs on your phone like an app.",
       `Read it here: ${location.origin}/app/`
     );
     return lines.join("\n");
@@ -421,6 +423,7 @@
     toast("Brief copied. Paste it into WhatsApp, email or LinkedIn.");
   });
   $("brief-teaser").addEventListener("click", async () => {
+    if (state.access.plan !== "owner") return;
     if (!state.brief) return toast("The brief is still loading.");
     await navigator.clipboard.writeText(teaserAsText());
     toast("Teaser copied. Paste it into Substack, LinkedIn or WhatsApp.");
