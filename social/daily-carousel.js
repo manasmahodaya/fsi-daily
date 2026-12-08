@@ -26,9 +26,27 @@ function args(argv) {
     if (a === "--post") out.post = true;
     else if (a === "--out") out.out = argv[++i];
     else if (a === "--brief") out.brief = argv[++i];
+    else if (a === "--date") out.date = argv[++i]; // YYYY-MM-DD, to preview a scheduled day
   }
   if (!out.out) throw new Error("--out <dir> is required");
   return out;
+}
+
+function istDateKey(d = new Date()) {
+  return d.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" }); // YYYY-MM-DD
+}
+
+// A draft post scheduled for today in social/schedule.json, or null.
+function scheduledDraft(dateKey) {
+  const schedulePath = path.join(__dirname, "schedule.json");
+  if (!fs.existsSync(schedulePath)) return null;
+  const id = JSON.parse(fs.readFileSync(schedulePath, "utf8"))[dateKey];
+  if (!id) return null;
+  const post = JSON.parse(fs.readFileSync(path.join(__dirname, "posts", `${id}.json`), "utf8"));
+  if (!post.caption || !Array.isArray(post.slides) || post.slides.length < 2 || post.slides.length > 10) {
+    throw new Error(`draft ${id} needs a caption and 2-10 slides`);
+  }
+  return { id, caption: post.caption, slides: post.slides.map(s => ({ kind: "draft", ...s })) };
 }
 
 function istDateLabel(d = new Date()) {
@@ -84,8 +102,8 @@ function slideHtml(s, i, total) {
   p{font-size:42px;line-height:1.4;color:${s.accent ? "#ccc" : "#444"}}
   .meta{font-size:36px;font-weight:700;color:#666}
   ul{list-style:none;padding:0}
-  li{font-size:38px;font-weight:700;line-height:1.25;padding:20px 0;border-bottom:2px solid #333;display:flex;gap:28px}
-  li b{color:#b8ef58}
+  li{font-size:38px;font-weight:700;line-height:1.25;padding:20px 0;border-bottom:2px solid ${s.accent ? "#333" : "#e0ddd2"};display:flex;gap:28px}
+  li b{color:${s.accent ? "#b8ef58" : "#6a8f1f"}}
   .foot{display:flex;justify-content:space-between;align-items:center;font-size:24px;color:${s.accent ? "#888" : "#999"}}
   .bar{width:180px;height:14px;border-radius:7px;background:#b8ef58}
 </style></head><body>
@@ -97,7 +115,7 @@ function slideHtml(s, i, total) {
     ${s.body ? `<p>${s.body}</p>` : ""}
     ${s.list ? `<ul>${s.list.map((x, k) => `<li><b>0${k + 1}</b>${esc(x)}</li>`).join("")}</ul>` : ""}
   </div>
-  <div class="foot"><div class="bar"></div><div>${s.kind === "story" ? "Headline as published by the source" : s.kind === "cover" ? "Swipe →" : ""}</div></div>
+  <div class="foot"><div class="bar"></div><div>${s.kind === "story" ? "Headline as published by the source" : i < total - 1 ? "Swipe →" : ""}</div></div>
 </body></html>`;
 }
 
@@ -147,7 +165,9 @@ function composio(slug, data) {
   return parsed.data;
 }
 
-async function post(files, caption, marker) {
+async function post(files, caption) {
+  // Never post the same thing twice: skip if a recent post has the same first caption line.
+  const marker = caption.split("\n")[0];
   const me = composio("INSTAGRAM_GET_USER_INFO", { fields: "id,username" });
   const recent = composio("INSTAGRAM_GET_IG_USER_MEDIA", { ig_user_id: me.id, limit: 10, fields: "id,caption,permalink,timestamp" });
   const dupe = (recent.data || []).find(m => (m.caption || "").startsWith(marker));
@@ -164,6 +184,9 @@ async function main() {
   const opts = args(process.argv.slice(2));
   fs.mkdirSync(opts.out, { recursive: true });
 
+  const draft = scheduledDraft(opts.date || istDateKey());
+  if (draft) return publish(opts, draft.slides, draft.caption, { draft: draft.id });
+
   let brief;
   try { brief = await loadBrief(opts.brief); } catch (err) {
     console.log(JSON.stringify({ status: "no_post", reason: err.message }));
@@ -178,17 +201,20 @@ async function main() {
   const dateLabel = istDateLabel();
   const slides = buildSlides(stories, dateLabel);
   const caption = buildCaption(stories, dateLabel);
+  fs.writeFileSync(path.join(opts.out, "brief.json"), JSON.stringify(brief, null, 2));
+  return publish(opts, slides, caption, { stories: stories.map(s => ({ title: s.title, link: s.link })) });
+}
+
+async function publish(opts, slides, caption, extra) {
   const files = await render(slides, opts.out);
   fs.writeFileSync(path.join(opts.out, "caption.txt"), caption);
-  fs.writeFileSync(path.join(opts.out, "brief.json"), JSON.stringify(brief, null, 2));
-
   if (!opts.post) {
-    console.log(JSON.stringify({ status: "rendered", files, caption }, null, 2));
+    console.log(JSON.stringify({ status: "rendered", ...extra, files, caption }, null, 2));
     return;
   }
   try {
-    const result = await post(files, caption, `FSI Daily · ${dateLabel}`);
-    console.log(JSON.stringify({ ...result, slides: files.length, stories: stories.map(s => ({ title: s.title, link: s.link })) }, null, 2));
+    const result = await post(files, caption);
+    console.log(JSON.stringify({ ...result, slides: files.length, ...extra }, null, 2));
   } catch (err) {
     console.log(JSON.stringify({ status: "error", reason: err.message }));
     process.exit(1);
@@ -196,4 +222,4 @@ async function main() {
 }
 
 if (require.main === module) main();
-module.exports = { buildSlides, buildCaption, istDateLabel };
+module.exports = { buildSlides, buildCaption, istDateLabel, istDateKey, scheduledDraft };

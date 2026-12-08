@@ -1,0 +1,5 @@
+{
+  "_comment": "IST date -> post in social/posts/<id>.json. On these dates the daily run posts the draft instead of the brief carousel.",
+  "2026-12-09": "how-we-pick",
+  "2026-12-11": "install"
+}
