@@ -148,3 +148,22 @@ test("plans: exposes prices and whether checkout is configured", async () => {
   assert.equal(d.checkoutEnabled, true);
   assert.deepEqual(d.plans.map(p => p.price), ["₹199", "₹1,999", "₹4,999"]);
 });
+
+test("owner-key script makes a non-expiring Pro key", () => {
+  const { execFileSync } = require("child_process");
+  const out = execFileSync("node", ["scripts/owner-key.js", "owner@fsi.in"], { env: { ...process.env } }).toString();
+  const key = out.trim().split("\n").pop();
+  const v = license.verify(key);
+  assert.equal(v.pro, true);
+  assert.equal(v.payload.plan, "owner");
+  assert.equal(v.payload.exp, null);
+  assert.equal(v.payload.email, "owner@fsi.in");
+
+  let failed = false;
+  try {
+    execFileSync("node", ["scripts/owner-key.js"], { env: { ...process.env, LICENSE_SECRET: "" }, stdio: "pipe" });
+  } catch {
+    failed = true;
+  }
+  assert.equal(failed, true, "script must refuse to run without LICENSE_SECRET");
+});

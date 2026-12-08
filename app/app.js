@@ -169,9 +169,31 @@
       lines.push(`${i + 1}. ${s.title} (${s.source})`);
       if (s.whyItMatters) lines.push(`   Why it matters: ${s.whyItMatters}`);
       if (s.audience) lines.push(`   Who should care: ${s.audience}`);
+      if (s.indiaImpact) lines.push(`   India impact: ${s.indiaImpact}`);
       lines.push(`   ${s.link}`, "");
     });
-    lines.push("Get the brief: https://fsidaily.netlify.app/app/");
+    lines.push(`Get the brief: ${location.origin}/app/`);
+    return lines.join("\n");
+  }
+
+  // Free teaser for Substack, LinkedIn or WhatsApp: 3 stories with "What happened"
+  // and a call to action for the full brief in the app.
+  function teaserAsText() {
+    const b = state.brief;
+    if (!b) return "";
+    const day = new Date(b.generatedAt).toLocaleDateString("en-IN", { day: "numeric", month: "long", year: "numeric" });
+    const lines = [`FSI Daily — ${day}`, "", "3 things financial-services leaders should know today:", ""];
+    b.stories.slice(0, 3).forEach((s, i) => {
+      lines.push(`${i + 1}. ${s.title}`);
+      // whatHappened is "According to the original publisher, <title>. <summary>": keep only the summary.
+      const summary = s.whatHappened.replace(/^According to the original publisher, /, "").replace(s.title, "").replace(/^[.\s]+/, "");
+      if (summary) lines.push(summary);
+      lines.push(`Source: ${s.source} — ${s.link}`, "");
+    });
+    lines.push(
+      "Want the full brief? FSI Daily Pro gives you all 5 stories with why each one matters, who should act and the India impact, tuned to your sector.",
+      `Read it here: ${location.origin}/app/`
+    );
     return lines.join("\n");
   }
 
@@ -397,6 +419,11 @@
     if (!state.access.pro) { toast("Sharing the brief is a Pro feature."); return go("pricing"); }
     await navigator.clipboard.writeText(briefAsText());
     toast("Brief copied. Paste it into WhatsApp, email or LinkedIn.");
+  });
+  $("brief-teaser").addEventListener("click", async () => {
+    if (!state.brief) return toast("The brief is still loading.");
+    await navigator.clipboard.writeText(teaserAsText());
+    toast("Teaser copied. Paste it into Substack, LinkedIn or WhatsApp.");
   });
   $("feed-search").addEventListener("input", e => { state.feedFilter.q = e.target.value; renderFeed(); });
   $("feed-region").addEventListener("change", e => { state.feedFilter.region = e.target.value; renderFeed(); });

@@ -91,6 +91,21 @@ How it makes money: see [MONETIZATION.md](MONETIZATION.md).
 
 Netlify Blobs (archive storage) and the scheduled snapshot need no extra setup on Netlify.
 
+### Owner key and sharing to Substack
+
+Give yourself free, permanent Pro access (use the same `LICENSE_SECRET` as on Netlify):
+
+```bash
+LICENSE_SECRET=<your Netlify value> npm run owner-key -- you@example.com
+```
+
+Paste the printed key into the app under **Settings → License key**. The same command makes comp keys for guests or partners. To cancel one, add its printed `ref` to `REVOKED_REFS`.
+
+The app's Brief tab has two copy buttons:
+
+- **Copy Substack teaser** (everyone): 3 stories with a short summary and source link, ending with a link to the app. Paste it into the free Substack, LinkedIn or WhatsApp, so free readers are pointed to Pro.
+- **Copy full brief** (Pro): all 5 stories with why it matters, who should care, India impact and links.
+
 ### Tests
 
 ```bash
