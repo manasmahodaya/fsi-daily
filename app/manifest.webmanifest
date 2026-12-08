@@ -1,0 +1,13 @@
+{
+  "name": "FSI Daily — Financial Services Intelligence",
+  "short_name": "FSI Daily",
+  "description": "The daily brief for banking, payments, fintech, insurance, regulation and AI + finance.",
+  "start_url": "/app/#brief",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#f5f4ef",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "/app/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
