@@ -6,11 +6,13 @@
 //   node social/newsletter.js --out /tmp/fsi-newsletter [--brief brief.json]
 //
 // Writes issue.json ({ subject, title, subtitle, html, text }) to --out and prints it.
-// Exit 2 when the brief is unavailable or has fewer than 2 usable stories.
+// Stories already sent on an earlier day are skipped (see seen.js).
+// Exit 2 when the brief is unavailable or has fewer than 2 new, usable stories.
 
 const fs = require("fs");
 const path = require("path");
-const { loadBrief, istDateLabel } = require("./daily-carousel");
+const { loadBrief, istDateLabel, istDateKey } = require("./daily-carousel");
+const seen = require("./seen");
 
 const APP = "https://fsidaily.netlify.app/app/";
 const esc = s => String(s || "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -93,11 +95,16 @@ async function main() {
     console.log(JSON.stringify({ status: "no_issue", reason: err.message }));
     process.exit(2);
   }
-  const issue = buildIssue(brief);
+  const today = istDateKey();
+  const usable = (brief.stories || []).filter(s => s && s.title && s.link);
+  const fresh = seen.unseen("newsletter", usable, today);
+  const issue = buildIssue({ ...brief, stories: fresh });
   if (!issue) {
-    console.log(JSON.stringify({ status: "no_issue", reason: "brief has fewer than 2 usable stories" }));
+    const repeats = usable.length - fresh.length;
+    console.log(JSON.stringify({ status: "no_issue", reason: `brief has ${fresh.length} new usable stories (need 2+; ${repeats} already sent on an earlier day)` }));
     process.exit(2);
   }
+  seen.record("newsletter", issue.stories.map(link => ({ link })), today);
   fs.writeFileSync(path.join(out, "issue.json"), JSON.stringify(issue, null, 2));
   console.log(JSON.stringify({ status: "ready", file: path.join(out, "issue.json"), subject: issue.subject, title: issue.title }, null, 2));
 }

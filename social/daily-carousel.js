@@ -198,11 +198,17 @@ async function main() {
     console.log(JSON.stringify({ status: "no_post", reason: err.message }));
     process.exit(2);
   }
-  const stories = (brief.stories || []).filter(s => s && s.title && s.link && s.category).slice(0, 5);
+  // Skip stories already sent on an earlier day (see seen.js).
+  const seen = require("./seen");
+  const today = opts.date || istDateKey();
+  const usable = (brief.stories || []).filter(s => s && s.title && s.link && s.category);
+  const stories = seen.unseen("carousel", usable, today).slice(0, 5);
   if (stories.length < 2) {
-    console.log(JSON.stringify({ status: "no_post", reason: `brief has ${stories.length} usable stories (need 2+)` }));
+    const repeats = usable.length - seen.unseen("carousel", usable, today).length;
+    console.log(JSON.stringify({ status: "no_post", reason: `brief has ${stories.length} new usable stories (need 2+; ${repeats} already sent on an earlier day)` }));
     process.exit(2);
   }
+  seen.record("carousel", stories, today);
 
   const dateLabel = istDateLabel();
   const slides = buildSlides(stories, dateLabel);
