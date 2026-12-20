@@ -3,8 +3,10 @@
 //
 // History lives outside the repo (default ~/.fsi-daily/seen.json, or $FSI_SEEN_FILE):
 //   { "<channel>": { "<story url without tracking params>": "<first IST date key>" } }
-// A story counts as new if it was never sent on this channel, or was first sent
-// today (so a rerun on the same day gets the same stories).
+// A story counts as new if no channel has sent it on an earlier day, and this
+// channel has not already sent it today (so a rerun on the same day gets the same
+// stories). Stories sent on any channel count, so the Reel and Substack don't repeat
+// each other.
 
 const fs = require("fs");
 const os = require("os");
@@ -24,8 +26,15 @@ function load() {
 }
 
 function unseen(channel, stories, today) {
-  const seen = load()[channel] || {};
-  return stories.filter(s => !seen[key(s.link)] || seen[key(s.link)] === today);
+  const all = load();
+  return stories.filter(s => {
+    const k = key(s.link);
+    return !Object.entries(all).some(([ch, seen]) => {
+      const date = seen[k];
+      if (!date) return false;
+      return !(ch === channel && date === today);
+    });
+  });
 }
 
 function record(channel, stories, today) {
